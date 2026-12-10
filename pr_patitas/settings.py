@@ -135,3 +135,12 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 #configuración de estáticos y medi
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+#configurancion de los mensajes de error en rojo de bootstrap, la url de login y la duración de la sesión de 7 dias
+from django.contrib.messages import constants as mensajes
+
+MESSAGE_TAGS = {mensajes.ERROR: "danger"}
+
+LOGIN_URL = "/usuarios/login/"
+
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 7
