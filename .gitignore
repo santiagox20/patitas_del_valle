@@ -1,5 +1,16 @@
+
 venv/
-db.sqlite3
+.venv/
+env/
 __pycache__/
 *.pyc
+.env
+db.sqlite3
 media/
+staticfiles/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+revision_despliegue.csv
+resultados.xml
