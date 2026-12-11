@@ -1,5 +1,4 @@
 
-
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
@@ -17,6 +16,7 @@ urlpatterns = [
     path('usuarios/', include('app_usuarios.urls')),
     path('catalogo/', include('app_catalogo.urls')),
     path('tienda/', include('app_pedidos.urls')),
+    path('agenda/', include('app_agenda.urls')),
 ]
 
 if settings.DEBUG:
