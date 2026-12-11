@@ -1,0 +1,8 @@
+[33mc48de3d[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m)[m Fase 7 agenda de citas con validacion de horario cupo y cancelacion
+[33m1f2898b[m Fase 6 confirmacion de pedidos descuento de stock atomico e historial
+[33m95fa71d[m Fase 5 carrito de compras en sesion y contador en menu
+[33m8273b89[m Fase 4 catalogo de productos servicios filtros y carga inicial de datos
+[33m2a89a73[m Fase 3 roles cliente y administrador perfil y registro de mascotas
+[33m8b84126[m Fase 2 autenticacion registro ingreso salida y mensajes
+[33m871f1c8[m Fase 1 modelos de usuarios catalogo pedidos y agenda con migraciones
+[33m4551c84[m Fase 0 configuracion inicial proyecto pr_patitas apps y plantilla base
