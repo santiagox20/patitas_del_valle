@@ -27,6 +27,11 @@
           <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Administración</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'inicializar' %}">Cargar datos de ejemplo</a></li>
           {% endif %}
+
+          {% if user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'mis_pedidos' %}">Mis pedidos</a></li>
+          {# menu-citas #}
+          {% endif %}
           {# menu-izquierda #}
         
         </ul>
