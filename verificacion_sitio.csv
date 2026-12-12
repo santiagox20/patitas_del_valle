@@ -1,0 +1,9 @@
+﻿Dirección;Qué se comprueba;Código esperado;Código obtenido;Segundos;Estado
+/;Página de inicio;200;200;0.72;PASÓ
+/catalogo/;Catálogo de productos;200;200;0.49;PASÓ
+/catalogo/servicios/;Lista de servicios;200;200;0.33;PASÓ
+/usuarios/login/;Formulario de ingreso;200;200;0.42;PASÓ
+/admin/login/;Ingreso al panel de administración;200;200;0.35;PASÓ
+/static/css/patitas.css;Archivo de diseño (estáticos con WhiteNoise);200;200;0.52;PASÓ
+/tienda/mis-pedidos/;Pedidos sin sesión: debe enviar al ingreso (redirección);302;302;0.48;PASÓ
+/esta-ruta-no-existe/;Página 404 propia;404;404;0.33;PASÓ

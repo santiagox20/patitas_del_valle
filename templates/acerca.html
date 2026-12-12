@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Acerca de{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-3">Acerca de Patitas del Valle</h1>
+<p>Somos una tienda y centro de bienestar para mascotas en Cali, Valle del Cauca.</p>
+<p class="text-muted">Proyecto integrador desplegado en Render con PostgreSQL en Neon · Santiago Agudelo (ADSO Ficha 3232516).</p>
+<a class="btn btn-success" href="{% url 'lista_productos' %}">Ver catálogo</a>
+{% endblock %}

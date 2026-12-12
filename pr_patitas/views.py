@@ -12,3 +12,8 @@ def inicio(request):
         "servicios": Servicio.objects.filter(activo=True)[:3],
     }
     return render(request, "inicio.html", contexto)
+
+
+# muestra informacion general sobre la tienda y el proyecto
+def acerca(request):
+    return render(request, "acerca.html")
