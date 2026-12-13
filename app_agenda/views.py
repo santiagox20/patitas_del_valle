@@ -2,7 +2,7 @@
 
 # Create your views here.
 from datetime import datetime, timedelta
-
+from app_pedidos import carrito
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
@@ -75,15 +75,19 @@ def agendar(request, servicio_id):
         fecha_hora, errores = validar_cita(servicio, mascota, datos["fecha_hora"])
 
         if not errores:
-            Cita.objects.create(
+            cita = Cita.objects.create(
                 cliente=request.user,
                 mascota=mascota,
                 servicio=servicio,
                 fecha_hora=fecha_hora,
                 observaciones=datos["observaciones"],
             )
-            messages.success(request, "Su cita fue solicitada. Le confirmaremos pronto.")
-            return redirect("mis_citas")
+            carrito.agregar_cita(request, cita.id)
+            messages.success(
+                request,
+                f"Cita agendada para {mascota.nombre} y agregada a su carrito de compras.",
+            )
+            return redirect("ver_carrito")
 
     contexto = {"servicio": servicio, "mascotas": mascotas, "datos": datos, "errores": errores}
     return render(request, "app_agenda/agendar.html", contexto)

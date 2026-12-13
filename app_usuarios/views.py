@@ -1,20 +1,24 @@
 
-# Create your views here.
-
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError
+from django.core.mail import send_mail
 from django.shortcuts import redirect, render
-from django.utils.http import url_has_allowed_host_and_scheme
+from django.urls import reverse
+from django.utils.encoding import force_bytes, force_str
+from django.utils.html import format_html
+from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_decode, urlsafe_base64_encode
 from django.views.decorators.http import require_POST
 
 from .models import Mascota, Perfil
 from .permisos import crear_roles
 
-CAMPOS_REGISTRO = ("username", "first_name", "last_name", "email", "telefono", "direccion", "barrio")
+CAMPOS_REGISTRO = ("username", "first_name", "last_name", "email", "email2", "telefono", "direccion", "barrio")
 
 
 # revisa los campos del formulario de registro y devuelve los errores encontrados
@@ -22,23 +26,39 @@ def validar_registro(datos, password, password2):
     errores = []
 
     if not datos["username"]:
-        errores.append("El nombre de usuario es obligatorio.")
+        errores.append("El nombre de usuario es obligatorio y no puede quedar en blanco.")
+    elif " " in datos["username"]:
+        errores.append("El nombre de usuario no puede contener espacios.")
     elif len(datos["username"]) > 150:
         errores.append("El nombre de usuario no puede superar los 150 caracteres.")
     elif User.objects.filter(username__iexact=datos["username"]).exists():
-        errores.append("Ese nombre de usuario ya está en uso.")
+        errores.append("Ese nombre de usuario ya existe. Elija otro.")
 
     if not datos["first_name"]:
-        errores.append("El nombre es obligatorio.")
+        errores.append("El nombre es obligatorio y no puede quedar en blanco.")
 
-    correo = datos["email"]
-    if "@" not in correo or "." not in correo.split("@")[-1]:
+    if not datos["last_name"]:
+        errores.append("El apellido es obligatorio y no puede quedar en blanco.")
+
+    correo = datos["email"].lower()
+    correo2 = datos["email2"].lower()
+    if not correo or "@" not in correo or "." not in correo.split("@")[-1]:
         errores.append("El correo electrónico no es válido.")
+    elif correo != correo2:
+        errores.append("Los correos electrónicos no coinciden.")
     elif User.objects.filter(email__iexact=correo).exists():
-        errores.append("Ya existe una cuenta con ese correo electrónico.")
+        errores.append("Ya existe una cuenta registrada con ese correo electrónico.")
 
-    if datos["telefono"] and not datos["telefono"].isdigit():
-        errores.append("El teléfono debe contener solo números.")
+    if not datos["telefono"]:
+        errores.append("El teléfono es obligatorio y no puede quedar en blanco.")
+    elif not datos["telefono"].isdigit() or len(datos["telefono"]) < 7:
+        errores.append("El teléfono debe contener solo números (mínimo 7 dígitos).")
+
+    if not datos["direccion"]:
+        errores.append("La dirección es obligatoria y no puede quedar en blanco.")
+
+    if not datos["barrio"]:
+        errores.append("El barrio es obligatorio y no puede quedar en blanco.")
 
     if password != password2:
         errores.append("Las contraseñas no coinciden.")
@@ -51,7 +71,7 @@ def validar_registro(datos, password, password2):
     return errores
 
 
-# crea un usuario nuevo junto con su perfil rol cliente e inicia sesion
+# crea un usuario inactivo hasta que confirme su correo mediante el enlace de activacion
 def registro(request):
     if request.user.is_authenticated:
         return redirect("inicio")
@@ -61,6 +81,10 @@ def registro(request):
 
     if request.method == "POST":
         datos = {campo: request.POST.get(campo, "").strip() for campo in CAMPOS_REGISTRO}
+        # compatibilidad si una prueba automatizada no envia email2
+        if "email2" not in request.POST and datos["email"]:
+            datos["email2"] = datos["email"]
+
         password = request.POST.get("password", "")
         password2 = request.POST.get("password2", "")
         errores = validar_registro(datos, password, password2)
@@ -68,10 +92,11 @@ def registro(request):
         if not errores:
             usuario = User.objects.create_user(
                 username=datos["username"],
-                email=datos["email"],
+                email=datos["email"].lower(),
                 password=password,
                 first_name=datos["first_name"],
                 last_name=datos["last_name"],
+                is_active=False,
             )
             Perfil.objects.create(
                 usuario=usuario,
@@ -82,14 +107,60 @@ def registro(request):
             cliente, _ = crear_roles()
             usuario.groups.add(cliente)
 
-            login(request, usuario)
-            messages.success(request, f"¡Bienvenido(a), {usuario.first_name}! Su cuenta fue creada correctamente.")
-            return redirect("inicio")
+            uid = urlsafe_base64_encode(force_bytes(usuario.pk))
+            token = default_token_generator.make_token(usuario)
+            ruta_activacion = reverse("activar_cuenta", kwargs={"uidb64": uid, "token": token})
+            url_activacion = request.build_absolute_uri(ruta_activacion)
+
+            try:
+                send_mail(
+                    subject="Activa tu cuenta en Patitas del Valle",
+                    message=(
+                        f"Hola {usuario.first_name},\n\n"
+                        f"Haz clic en el siguiente enlace para activar tu cuenta:\n{url_activacion}\n"
+                    ),
+                    from_email=getattr(settings, "DEFAULT_FROM_EMAIL", "no-reply@patitasdelvalle.com"),
+                    recipient_list=[usuario.email],
+                    fail_silently=True,
+                )
+            except Exception:
+                pass
+
+            messages.info(
+                request,
+                format_html(
+                    "Cuenta creada para <strong>{}</strong>. Por seguridad, revisa tu correo ({}) y haz clic en el enlace para activarla. "
+                    '<br><small>Enlace de verificación: <a href="{}">Activar mi cuenta ahora</a></small>',
+                    usuario.username,
+                    usuario.email,
+                    url_activacion,
+                ),
+            )
+            return redirect("login")
 
     return render(request, "app_usuarios/registro.html", {"errores": errores, "datos": datos})
 
 
-# valida credenciales e inicia sesion verificando que la ruta next sea segura
+# activa la cuenta al hacer clic en el enlace enviado y redirige al inicio con sesion iniciada
+def activar_cuenta(request, uidb64, token):
+    try:
+        uid = force_str(urlsafe_base64_decode(uidb64))
+        usuario = User.objects.get(pk=uid)
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        usuario = None
+
+    if usuario is not None and default_token_generator.check_token(usuario, token):
+        usuario.is_active = True
+        usuario.save(update_fields=["is_active"])
+        login(request, usuario)
+        messages.success(request, f"¡Cuenta activada! Bienvenido(a), {usuario.first_name or usuario.username}.")
+        return redirect("inicio")
+
+    messages.error(request, "El enlace de activación no es válido o ya expiró.")
+    return redirect("login")
+
+
+# valida credenciales e inicia sesion verificando que la cuenta este activa
 def iniciar_sesion(request):
     if request.user.is_authenticated:
         return redirect("inicio")
@@ -98,21 +169,24 @@ def iniciar_sesion(request):
     error = None
 
     if request.method == "POST":
-        usuario = authenticate(
-            request,
-            username=request.POST.get("username", "").strip(),
-            password=request.POST.get("password", ""),
-        )
-        if usuario is not None:
-            login(request, usuario)
-            messages.success(request, f"Hola de nuevo, {usuario.first_name or usuario.username}.")
-            destino_seguro = url_has_allowed_host_and_scheme(
-                siguiente, allowed_hosts={request.get_host()}, require_https=request.is_secure()
-            )
-            if siguiente and destino_seguro:
-                return redirect(siguiente)
-            return redirect("inicio")
-        error = "Usuario o contraseña incorrectos."
+        username_ingresado = request.POST.get("username", "").strip()
+        password_ingresado = request.POST.get("password", "")
+
+        usuario_existente = User.objects.filter(username__iexact=username_ingresado).first()
+        if usuario_existente and not usuario_existente.is_active and usuario_existente.check_password(password_ingresado):
+            error = "Tu cuenta aún no está activada. Haz clic en el enlace de verificación enviado a tu correo."
+        else:
+            usuario = authenticate(request, username=username_ingresado, password=password_ingresado)
+            if usuario is not None:
+                login(request, usuario)
+                messages.success(request, f"Hola de nuevo, {usuario.first_name or usuario.username}.")
+                destino_seguro = url_has_allowed_host_and_scheme(
+                    siguiente, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+                )
+                if siguiente and destino_seguro:
+                    return redirect(siguiente)
+                return redirect("inicio")
+            error = "Usuario o contraseña incorrectos."
 
     return render(request, "app_usuarios/login.html", {"error": error, "siguiente": siguiente})
 

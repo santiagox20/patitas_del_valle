@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 
 {% block titulo %}Confirmar pedido{% endblock %}
@@ -9,12 +8,18 @@
 
 <div class="row g-4">
   <div class="col-md-6">
-    <h2 class="h5">Resumen</h2>
+    <h2 class="h5">Resumen de compra y servicios</h2>
     <ul class="list-group mb-2">
       {% for item in items %}
       <li class="list-group-item d-flex justify-content-between">
         <span>{{ item.cantidad }} × {{ item.producto.nombre }}</span>
         <span>${{ item.subtotal|floatformat:0 }}</span>
+      </li>
+      {% endfor %}
+      {% for c_item in citas_items %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span>Servicio: {{ c_item.cita.servicio.nombre }} ({{ c_item.cita.mascota.nombre }})</span>
+        <span>${{ c_item.subtotal|floatformat:0 }}</span>
       </li>
       {% endfor %}
       <li class="list-group-item d-flex justify-content-between fw-bold">

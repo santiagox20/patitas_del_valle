@@ -3,18 +3,21 @@
 {% block titulo %}Carrito{% endblock %}
 
 {% block contenido %}
-<h1 class="h3 mb-3">Su carrito de compras</h1>
+<h1 class="h3 mb-3">Su carrito de compras y servicios</h1>
 
-{% if items %}
+{% if items or citas_items %}
 <div class="table-responsive">
   <table class="table align-middle">
     <thead>
-      <tr><th>Producto</th><th>Precio</th><th style="width: 190px;">Cantidad</th><th>Subtotal</th><th></th></tr>
+      <tr><th>Artículo / Servicio</th><th>Precio</th><th style="width: 190px;">Cantidad / Detalle</th><th>Subtotal</th><th></th></tr>
     </thead>
     <tbody>
       {% for item in items %}
       <tr>
-        <td><a href="{% url 'detalle_producto' item.producto.id %}">{{ item.producto.nombre }}</a></td>
+        <td>
+          <span class="badge bg-success me-1">Producto</span>
+          <a href="{% url 'detalle_producto' item.producto.id %}">{{ item.producto.nombre }}</a>
+        </td>
         <td>${{ item.producto.precio|floatformat:0 }}</td>
         <td>
           <form class="d-flex gap-1" method="post" action="{% url 'actualizar_carrito' item.producto.id %}">
@@ -32,18 +35,36 @@
         </td>
       </tr>
       {% endfor %}
+
+      {% for c_item in citas_items %}
+      <tr>
+        <td>
+          <span class="badge bg-primary me-1">Cita / Servicio</span>
+          <strong>{{ c_item.cita.servicio.nombre }}</strong>
+          <div class="small text-muted">Mascota: <strong>{{ c_item.cita.mascota.nombre }}</strong> · Fecha: {{ c_item.cita.fecha_hora|date:"d/m/Y H:i" }}</div>
+        </td>
+        <td>${{ c_item.cita.servicio.precio|floatformat:0 }}</td>
+        <td><span class="text-muted small">1 sesión agendada</span></td>
+        <td>${{ c_item.subtotal|floatformat:0 }}</td>
+        <td>
+          <form method="post" action="{% url 'quitar_cita_carrito' c_item.cita.id %}">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger" type="submit">Quitar</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
     </tbody>
     <tfoot>
-      <tr><th colspan="3" class="text-end">Total</th><th class="precio">${{ total|floatformat:0 }}</th><th></th></tr>
+      <tr><th colspan="3" class="text-end">Total unificado</th><th class="precio">${{ total|floatformat:0 }}</th><th></th></tr>
     </tfoot>
   </table>
 </div>
 
 <div class="d-flex gap-2">
-  {# boton-confirmar #}
   <a class="btn btn-success" href="{% url 'confirmar_pedido' %}">Confirmar pedido</a>
-  {# boton-seguir-comprando #}
   <a class="btn btn-outline-secondary" href="{% url 'lista_productos' %}">Seguir comprando</a>
+  <a class="btn btn-outline-primary" href="{% url 'lista_servicios' %}">Agendar otro servicio</a>
   <form method="post" action="{% url 'vaciar_carrito' %}">
     {% csrf_token %}
     <button class="btn btn-outline-danger" type="submit">Vaciar carrito</button>
@@ -51,7 +72,7 @@
 </div>
 {% else %}
 <div class="alert alert-light border">
-  Su carrito está vacío. <a href="{% url 'lista_productos' %}">Explore nuestros productos</a>.
+  Su carrito está vacío. <a href="{% url 'lista_productos' %}">Explore nuestros productos</a> o <a href="{% url 'lista_servicios' %}">agende un servicio</a>.
 </div>
 {% endif %}
 {% endblock %}
