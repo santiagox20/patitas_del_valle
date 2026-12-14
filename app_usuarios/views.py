@@ -32,7 +32,7 @@ def validar_registro(datos, password, password2):
     elif len(datos["username"]) > 150:
         errores.append("El nombre de usuario no puede superar los 150 caracteres.")
     elif User.objects.filter(username__iexact=datos["username"]).exists():
-        errores.append("Ese nombre de usuario ya existe. Elija otro.")
+        errores.append("Ese nombre de usuario ya está en uso.")
 
     if not datos["first_name"]:
         errores.append("El nombre es obligatorio y no puede quedar en blanco.")

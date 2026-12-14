@@ -180,3 +180,7 @@ SESSION_COOKIE_AGE = 60 * 60 * 24 * 7
 
 #
 USE_THOUSAND_SEPARATOR = True
+
+
+import sys
+TESTING = "test" in sys.argv

@@ -53,7 +53,7 @@ class AgendaTests(TestCase):
     def test_cita_valida_queda_solicitada(self):
         self.client.force_login(self.usuario)
         respuesta = self.solicitar(como_texto(proxima_fecha(dia_semana=1)))
-        self.assertRedirects(respuesta, reverse("mis_citas"))
+        self.assertRedirects(respuesta, reverse("ver_carrito"))
         cita = Cita.objects.get()
         self.assertEqual(cita.estado, "SOLICITADA")
         self.assertEqual(cita.cliente, self.usuario)
