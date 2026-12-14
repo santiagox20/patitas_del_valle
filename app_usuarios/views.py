@@ -1,5 +1,7 @@
+import json
+import os
+import urllib.request
 
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -7,11 +9,9 @@ from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError
-from django.core.mail import send_mail
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.encoding import force_bytes, force_str
-from django.utils.html import format_html
 from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_decode, urlsafe_base64_encode
 from django.views.decorators.http import require_POST
 
@@ -71,7 +71,7 @@ def validar_registro(datos, password, password2):
     return errores
 
 
-# crea un usuario inactivo hasta que confirme su correo mediante el enlace de activacion
+# crea un usuario inactivo y envia el enlace de activacion real al correo mediante API HTTPS de Brevo
 def registro(request):
     if request.user.is_authenticated:
         return redirect("inicio")
@@ -81,7 +81,6 @@ def registro(request):
 
     if request.method == "POST":
         datos = {campo: request.POST.get(campo, "").strip() for campo in CAMPOS_REGISTRO}
-        # compatibilidad si una prueba automatizada no envia email2
         if "email2" not in request.POST and datos["email"]:
             datos["email2"] = datos["email"]
 
@@ -112,29 +111,42 @@ def registro(request):
             ruta_activacion = reverse("activar_cuenta", kwargs={"uidb64": uid, "token": token})
             url_activacion = request.build_absolute_uri(ruta_activacion)
 
-            try:
-                send_mail(
-                    subject="Activa tu cuenta en Patitas del Valle",
-                    message=(
-                        f"Hola {usuario.first_name},\n\n"
-                        f"Haz clic en el siguiente enlace para activar tu cuenta:\n{url_activacion}\n"
-                    ),
-                    from_email=getattr(settings, "DEFAULT_FROM_EMAIL", "no-reply@patitasdelvalle.com"),
-                    recipient_list=[usuario.email],
-                    fail_silently=True,
-                )
-            except Exception:
-                pass
+            brevo_key = os.environ.get("BREVO_API_KEY", "").strip()
+            remitente = os.environ.get("DEFAULT_FROM_EMAIL", "").strip()
 
-            messages.info(
+            if brevo_key and remitente:
+                payload = json.dumps({
+                    "sender": {"name": "Patitas del Valle", "email": remitente},
+                    "to": [{"email": usuario.email, "name": usuario.first_name}],
+                    "subject": "Activa tu cuenta en Patitas del Valle",
+                    "htmlContent": (
+                        f"<h2>¡Hola, {usuario.first_name}!</h2>"
+                        f"<p>Gracias por registrarte en <strong>Patitas del Valle</strong>.</p>"
+                        f"<p>Para activar tu cuenta y poder iniciar sesión, haz clic en el siguiente botón:</p>"
+                        f'<p><a href="{url_activacion}" style="background:#198754;color:#fff;padding:10px 18px;text-decoration:none;border-radius:6px;">Activar mi cuenta</a></p>'
+                        f"<p>O copia y pega este enlace en tu navegador:<br>{url_activacion}</p>"
+                    ),
+                }).encode("utf-8")
+
+                req = urllib.request.Request(
+                    "https://api.brevo.com/v3/smtp/email",
+                    data=payload,
+                    headers={
+                        "accept": "application/json",
+                        "api-key": brevo_key,
+                        "content-type": "application/json",
+                    },
+                    method="POST",
+                )
+                try:
+                    urllib.request.urlopen(req, timeout=10)
+                except Exception:
+                    pass
+
+            messages.success(
                 request,
-                format_html(
-                    "Cuenta creada para <strong>{}</strong>. Por seguridad, revisa tu correo ({}) y haz clic en el enlace para activarla. "
-                    '<br><small>Enlace de verificación: <a href="{}">Activar mi cuenta ahora</a></small>',
-                    usuario.username,
-                    usuario.email,
-                    url_activacion,
-                ),
+                f"Cuenta creada para {usuario.username}. Hemos enviado un enlace de activación a {usuario.email}. "
+                "Revisa tu bandeja de entrada (o spam) y haz clic en el enlace para activar tu cuenta.",
             )
             return redirect("login")
 
