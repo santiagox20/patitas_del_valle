@@ -24,8 +24,8 @@
           <input class="form-control" type="text" id="username" name="username" value="{{ datos.username }}" required>
         </div>
         <div class="col-md-6">
-          <label class="form-label" for="telefono">Teléfono (solo números) *</label>
-          <input class="form-control" type="text" id="telefono" name="telefono" value="{{ datos.telefono }}" required>
+          <label class="form-label" for="telefono">Teléfono (10 dígitos) *</label>
+          <input class="form-control" type="tel" id="telefono" name="telefono" value="{{ datos.telefono }}" maxlength="10" minlength="10" pattern="[0-9]{10}" inputmode="numeric" placeholder="Ej: 3001234567" required>
         </div>
         <div class="col-md-6">
           <label class="form-label" for="email">Correo electrónico *</label>

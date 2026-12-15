@@ -51,8 +51,8 @@ def validar_registro(datos, password, password2):
 
     if not datos["telefono"]:
         errores.append("El teléfono es obligatorio y no puede quedar en blanco.")
-    elif not datos["telefono"].isdigit() or len(datos["telefono"]) < 7:
-        errores.append("El teléfono debe contener solo números (mínimo 7 dígitos).")
+    elif not datos["telefono"].isdigit() or len(datos["telefono"]) != 10:
+        errores.append("El teléfono debe tener exactamente 10 dígitos numéricos.")
 
     if not datos["direccion"]:
         errores.append("La dirección es obligatoria y no puede quedar en blanco.")
@@ -123,7 +123,7 @@ def registro(request):
                         f"<h2>¡Hola, {usuario.first_name}!</h2>"
                         f"<p>Gracias por registrarte en <strong>Patitas del Valle</strong>.</p>"
                         f"<p>Para activar tu cuenta y poder iniciar sesión, haz clic en el siguiente botón:</p>"
-                        f'<p><a href="{url_activacion}" style="background:#198754;color:#fff;padding:10px 18px;text-decoration:none;border-radius:6px;">Activar mi cuenta</a></p>'
+                        f'<p><a href="{url_activacion}" style="background:#16323b;color:#fff;padding:10px 18px;text-decoration:none;border-radius:6px;">Activar mi cuenta</a></p>'
                         f"<p>O copia y pega este enlace en tu navegador:<br>{url_activacion}</p>"
                     ),
                 }).encode("utf-8")
