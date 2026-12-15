@@ -1,11 +1,11 @@
 ﻿Dirección;Qué se comprueba;Código esperado;Código obtenido;Segundos;Estado
-/;Página de inicio;200;200;1.02;PASÓ
-/catalogo/;Catálogo de productos;200;200;0.36;PASÓ
-/catalogo/servicios/;Lista de servicios;200;200;0.58;PASÓ
-/usuarios/login/;Formulario de ingreso;200;200;0.37;PASÓ
-/admin/login/;Ingreso al panel de administración;200;200;0.47;PASÓ
-/static/css/patitas.css;Archivo de diseño (estáticos con WhiteNoise);200;200;0.47;PASÓ
-/tienda/mis-pedidos/;Pedidos sin sesión: debe enviar al ingreso (redirección);302;302;0.4;PASÓ
-/esta-ruta-no-existe/;Página 404 propia;404;404;0.46;PASÓ
-/esta-ruta-no-existe/;Página 404 propia;404;404;0.41;PASÓ
-/acerca/;Página Acerca de;200;200;0.62;PASÓ
+/;Página de inicio;200;200;19.59;PASÓ
+/catalogo/;Catálogo de productos;200;200;0.48;PASÓ
+/catalogo/servicios/;Lista de servicios;200;200;1.0;PASÓ
+/usuarios/login/;Formulario de ingreso;200;200;0.64;PASÓ
+/admin/login/;Ingreso al panel de administración;200;200;0.59;PASÓ
+/static/css/patitas.css;Archivo de diseño (estáticos con WhiteNoise);200;200;0.35;PASÓ
+/tienda/mis-pedidos/;Pedidos sin sesión: debe enviar al ingreso (redirección);302;302;0.43;PASÓ
+/esta-ruta-no-existe/;Página 404 propia;404;404;0.37;PASÓ
+/esta-ruta-no-existe/;Página 404 propia;404;404;0.67;PASÓ
+/acerca/;Página Acerca de;200;200;0.36;PASÓ
