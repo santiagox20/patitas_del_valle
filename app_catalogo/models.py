@@ -94,13 +94,12 @@ class Servicio(models.Model):
     def imagen_estatica(self):
         nombre = self.nombre.lower()
         mapa = {
-            "paseo": "servicios-veterinaria/paseo.png",
             "gato": "servicios-veterinaria/bano-gato.png",
             "baño": "servicios-veterinaria/bano.png",
             "bano": "servicios-veterinaria/bano.png",
             "consulta": "servicios-veterinaria/consulta.png",
-            "vacuna": "servicios-veterinaria/vacunacion.png",
             "desparasit": "servicios-veterinaria/desparasitacion.png",
+            "vacuna": "servicios-veterinaria/vacunacion.png",
             "dental": "servicios-veterinaria/limpieza-dental.png",
             "urgencia": "servicios-veterinaria/urgencias.png",
         }
@@ -108,6 +107,14 @@ class Servicio(models.Model):
             if clave in nombre:
                 return ruta
         return ""
+    
+    
+
+    
+
+
+
+
 
     
 
