@@ -231,10 +231,29 @@ def nueva_mascota(request):
 
         if not datos["nombre"]:
             errores.append("El nombre de la mascota es obligatorio.")
+        elif len(datos["nombre"]) > 60:
+            errores.append("El nombre de la mascota no puede superar los 60 caracteres.")
+        elif datos["nombre"].isdigit():
+            errores.append("El nombre de la mascota no puede contener solo números.")
+
         if datos["especie"] not in especies_validas:
             errores.append("Seleccione una especie válida.")
+
+        if len(datos["raza"]) > 60:
+            errores.append("La raza no puede superar los 60 caracteres.")
+
         if not datos["edad_anios"].isdigit() or int(datos["edad_anios"]) > 40:
             errores.append("La edad debe ser un número entero entre 0 y 40.")
+
+        if (
+            not errores
+            and Mascota.objects.filter(
+                propietario=request.user,
+                nombre__iexact=datos["nombre"],
+                especie=datos["especie"],
+            ).exists()
+        ):
+            errores.append(f"Ya tienes registrada una mascota llamada {datos['nombre']} de esa especie.")
 
         if not errores:
             Mascota.objects.create(
