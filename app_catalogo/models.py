@@ -94,6 +94,7 @@ class Servicio(models.Model):
     def imagen_estatica(self):
         nombre = self.nombre.lower()
         mapa = {
+            "paseo": "servicios-veterinaria/paseo.png",
             "gato": "servicios-veterinaria/bano-gato.png",
             "baño": "servicios-veterinaria/bano.png",
             "bano": "servicios-veterinaria/bano.png",
