@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-
+{% load static %}
 {% block titulo %}Servicios{% endblock %}
 
 {% block contenido %}
@@ -10,6 +10,13 @@
   {% for servicio in servicios %}
   <div class="col-md-6 col-lg-4">
     <div class="card tarjeta-servicio h-100">
+      {% if servicio.imagen %}
+      <img class="card-img-top imagen-producto" src="{{ servicio.imagen.url }}" alt="{{ servicio.nombre }}">
+      {% elif servicio.imagen_estatica %}
+      <img class="card-img-top imagen-producto" src="{% static servicio.imagen_estatica %}" alt="{{ servicio.nombre }}">
+      {% else %}
+      <div class="sin-imagen">🩺</div>
+      {% endif %}
       <div class="card-body">
         <span class="badge etiqueta mb-2">{{ servicio.get_tipo_display }}</span>
         <h5 class="card-title">{{ servicio.nombre }}</h5>

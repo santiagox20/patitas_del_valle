@@ -39,6 +39,31 @@ class Producto(models.Model):
         return self.nombre
 
 
+    @property
+    def imagen_estatica(self):
+        nombre = self.nombre.lower()
+        mapa = {
+            "arena": "catalogo-tienda-mascotas/arena.png",
+            "cama": "catalogo-tienda-mascotas/cama.png",
+            "cepillo": "catalogo-tienda-mascotas/cepillo.png",
+            "collar": "catalogo-tienda-mascotas/collar.png",
+            "gatito": "catalogo-tienda-mascotas/concentrado-gatito.png",
+            "adulto": "catalogo-tienda-mascotas/concentrado-adult.png",
+            "concentrado": "catalogo-tienda-mascotas/concentrado-adult.png",
+            "correa": "catalogo-tienda-mascotas/correa.png",
+            "cuerda": "catalogo-tienda-mascotas/cuerda.png",
+            "huacal": "catalogo-tienda-mascotas/huacal.png",
+            "pelota": "catalogo-tienda-mascotas/pelota.png",
+            "rascador": "catalogo-tienda-mascotas/rascador.png",
+            "shampoo": "catalogo-tienda-mascotas/shampoo.png",
+            "snack": "catalogo-tienda-mascotas/snacks.png",
+        }
+        for clave, ruta in mapa.items():
+            if clave in nombre:
+                return ruta
+        return ""
+
+
 # servicios de peluqueria veterinaria y paseos con agenda
 class Servicio(models.Model):
     TIPOS = [
@@ -63,4 +88,24 @@ class Servicio(models.Model):
         ordering = ["tipo", "nombre"]
 
     def __str__(self):
-        return f"{self.nombre} ({self.get_tipo_display()})"
+            return f"{self.nombre} ({self.get_tipo_display()})"
+
+    @property
+    def imagen_estatica(self):
+        nombre = self.nombre.lower()
+        mapa = {
+            "consulta": "servicios-veterinaria/consulta.png",
+            "vacuna": "servicios-veterinaria/vacunacion.png",
+            "desparasit": "servicios-veterinaria/desparasitacion.png",
+            "baño": "servicios-veterinaria/bano.png",
+            "bano": "servicios-veterinaria/bano.png",
+            "peluquer": "servicios-veterinaria/bano.png",
+            "dental": "servicios-veterinaria/limpieza-dental.png",
+            "urgencia": "servicios-veterinaria/urgencias.png",
+        }
+        for clave, ruta in mapa.items():
+            if clave in nombre:
+                return ruta
+        return ""
+
+    

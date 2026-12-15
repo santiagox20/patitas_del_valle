@@ -1,58 +1,99 @@
-/* estilos propios de patitas del valle que complementan bootstrap */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --petroleo: #16323b;
+  --petroleo-claro: #234d5b;
+  --terracota: #d96b43;
+  --terracota-oscuro: #b8532f;
+  --crema: #faf6f0;
+  --arena: #efe7dc;
+}
+
 body {
-  background-color: #fbf7f2;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--crema);
+  color: #1f2933;
 }
 
 .barra-patitas {
-  background-color: #2f5d50;
+  background: linear-gradient(90deg, var(--petroleo), var(--petroleo-claro));
+  box-shadow: 0 4px 14px rgba(22, 50, 59, 0.16);
+}
+
+.barra-patitas .navbar-brand {
+  font-weight: 800;
+  letter-spacing: -0.3px;
 }
 
 .portada {
-  background: linear-gradient(135deg, #2f5d50, #6aa390);
+  background: linear-gradient(125deg, var(--petroleo) 0%, var(--petroleo-claro) 60%, var(--terracota) 100%);
   color: #ffffff;
-  border-radius: 1rem;
-  padding: 3rem 2rem;
+  border-radius: 1.25rem;
+  padding: 3.2rem 2.2rem;
+  box-shadow: 0 12px 28px rgba(22, 50, 59, 0.18);
 }
 
 .tarjeta-producto,
 .tarjeta-servicio {
-  border: 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  transition: transform 0.15s ease;
+  border: 1px solid rgba(22, 50, 59, 0.08);
+  border-radius: 1rem;
+  overflow: hidden;
+  background-color: #ffffff;
+  box-shadow: 0 4px 14px rgba(22, 50, 59, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .tarjeta-producto:hover,
 .tarjeta-servicio:hover {
-  transform: translateY(-3px);
+  transform: translateY(-5px);
+  box-shadow: 0 12px 24px rgba(22, 50, 59, 0.14);
 }
 
 .imagen-producto {
-  height: 180px;
-  object-fit: cover;
-  background-color: #e8efe9;
+  height: 195px;
+  object-fit: contain;
+  padding: 0.75rem;
+  background-color: var(--arena);
 }
 
 .sin-imagen {
-  height: 180px;
+  height: 195px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 3rem;
-  background-color: #e8efe9;
+  background-color: var(--arena);
 }
 
 .precio {
-  color: #2f5d50;
-  font-weight: 700;
+  color: var(--terracota-oscuro);
+  font-weight: 800;
+  font-size: 1.1rem;
 }
 
 .etiqueta {
-  background-color: #2f5d50;
+  background-color: var(--petroleo);
   color: #ffffff;
-  font-weight: 500;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 0.35em 0.75em;
+}
+
+.btn-success {
+  background-color: var(--terracota);
+  border-color: var(--terracota);
+  font-weight: 600;
+  border-radius: 0.6rem;
+}
+
+.btn-success:hover,
+.btn-success:focus {
+  background-color: var(--terracota-oscuro);
+  border-color: var(--terracota-oscuro);
 }
 
 .pie-patitas {
-  background-color: #2f5d50;
-  color: #e8efe9;
+  background-color: var(--petroleo);
+  color: #e4ecef;
+  border-top: 4px solid var(--terracota);
 }

@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
-
+{% load static %}
 {% block titulo %}Productos{% endblock %}
+
 
 {% block contenido %}
 <h1 class="h3 mb-3">Productos para su mascota</h1>
@@ -29,6 +30,8 @@
     <div class="card tarjeta-producto h-100">
       {% if producto.imagen %}
       <img class="card-img-top imagen-producto" src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
+      {% elif producto.imagen_estatica %}
+      <img class="card-img-top imagen-producto" src="{% static producto.imagen_estatica %}" alt="{{ producto.nombre }}">
       {% else %}
       <div class="sin-imagen">🦴</div>
       {% endif %}
